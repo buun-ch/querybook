@@ -15,6 +15,7 @@ from app.auth.permission import (
 from clients.common import FileDoesNotExist
 from lib.export.all_exporters import ALL_EXPORTERS, get_exporter
 from lib.result_store import GenericReader
+from lib.utils.serialize import serialize_value
 from lib.query_analysis.templating import (
     QueryTemplatingError,
     get_templated_variables_in_string,
@@ -162,7 +163,7 @@ def create_query_execution(
                 session=session,
             )
 
-            query_execution_dict = query_execution.to_dict(with_query_review=True)
+            query_execution_dict = serialize_value(query_execution.to_dict(with_query_review=True))
 
             if data_doc:
                 socketio.emit(
@@ -238,11 +239,11 @@ def cancel_query_execution(query_execution_id):
                 completed_at=datetime.utcnow(),
             )
 
-        execution_dict = logic.update_query_execution(
+        execution_dict = serialize_value(logic.update_query_execution(
             query_execution_id,
             status=QueryExecutionStatus.CANCEL,
             completed_at=datetime.utcnow(),
-        ).to_dict()
+        ).to_dict())
 
         socketio.emit(
             "query_cancel",

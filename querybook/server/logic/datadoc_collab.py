@@ -33,7 +33,7 @@ def update_datadoc(doc_id, fields, sid="", session=None):
         session=session,
         **fields,
     )
-    doc_dict = doc.to_dict()
+    doc_dict = serialize_value(doc.to_dict())
 
     socketio.emit(
         "data_doc_updated",
@@ -74,7 +74,7 @@ def restore_data_doc(
         "data_doc_restored",
         (
             sid,
-            restored_datadoc.to_dict(with_cells=True),
+            serialize_value(restored_datadoc.to_dict(with_cells=True)),
             commit_message,
             user.get_name(),
         ),
@@ -190,7 +190,7 @@ def paste_data_cell(
                 (
                     sid,
                     index,
-                    data_cell.to_dict(),
+                    serialize_value(data_cell.to_dict()),
                 ),
                 namespace=DATA_DOC_NAMESPACE,
                 room=doc_id,
