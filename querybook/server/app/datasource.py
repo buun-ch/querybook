@@ -37,13 +37,16 @@ class RequestException(Exception):
         self.status_code = status_code
 
 
-_epoch = datetime.datetime.utcfromtimestamp(0)
+_epoch = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 
 
 def DATE_MILLISECONDS(dt):
     """Return miliseconds for the given date"""
     if isinstance(dt, datetime.date):
-        dt = datetime.datetime.combine(dt, datetime.datetime.min.time())
+        dt = datetime.datetime.combine(dt, datetime.datetime.min.time(), tzinfo=datetime.timezone.utc)
+    # Ensure datetime is timezone-aware (treat naive as UTC)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
     delta = dt - _epoch
     return delta.total_seconds() * 1000.0
 

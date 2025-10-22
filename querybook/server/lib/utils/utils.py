@@ -2,7 +2,7 @@ from contextlib import contextmanager
 import inspect
 import signal
 import subprocess
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from functools import wraps
 from typing import Optional, Union
 
@@ -11,7 +11,7 @@ import gevent
 from lib.logger import get_logger
 
 LOG = get_logger(__file__)
-_epoch = datetime.utcfromtimestamp(0)
+_epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def DATE_TO_UTC(dt: date) -> int:
@@ -23,11 +23,10 @@ def DATE_TO_UTC(dt: date) -> int:
     return the result in seconds instead of ms
     at least for the time being.
     """
-    return (
-        int((datetime.combine(dt, datetime.min.time()) - _epoch).total_seconds())
-        if dt
-        else None
-    )
+    if not dt:
+        return None
+    dt_combined = datetime.combine(dt, datetime.min.time(), tzinfo=timezone.utc)
+    return int((dt_combined - _epoch).total_seconds())
 
 
 def DATETIME_TO_UTC(dt: datetime) -> int:
@@ -39,7 +38,12 @@ def DATETIME_TO_UTC(dt: datetime) -> int:
     return the result in seconds instead of ms
     at least for the time being.
     """
-    return int((dt - _epoch).total_seconds()) if dt else None
+    if not dt:
+        return None
+    # Ensure datetime is timezone-aware (treat naive as UTC)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int((dt - _epoch).total_seconds())
 
 
 def DATE_STRING(dt):
