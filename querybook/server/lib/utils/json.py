@@ -1,4 +1,5 @@
 from datetime import datetime, date
+from decimal import Decimal
 import json
 
 from flask import json as flask_json
@@ -27,6 +28,8 @@ class JSONEncoder(flask_json.JSONEncoder):
             return self.datetime_formatter(obj)
         elif isinstance(obj, date):
             return self.date_formatter(obj)
+        elif isinstance(obj, Decimal):
+            return float(obj)
         elif isinstance(obj, Row):
             return list(obj)
 
